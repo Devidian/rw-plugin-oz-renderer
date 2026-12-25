@@ -1,0 +1,1 @@
+- Adapt the Java 25 Maven baseline for OZ Map Renderer, including per-world rendering and telemetry settings, renderer lifecycle wiring and an administrator overlay.

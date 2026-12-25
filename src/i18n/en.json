@@ -1,0 +1,159 @@
+{
+  "tc": {
+    "cmd": {
+      "help": "Help:\nAvailable chat commands:\n<color=red>/PH_PLUGIN_CMD status</color> shows plugin infos\n<color=red>/PH_PLUGIN_CMD open</color> opens the plugin menu\n<color=red>/PH_PLUGIN_CMD help</color> shows this help\n\n<color=yellow>Tip:</color> Bind the command <color=red>/PH_PLUGIN_CMD open</color> to a mouse button or keyboard key.",
+      "status": "🔎 Plugin Status\n➡️ Plugin version: PH_VERSION\n➡️ Installed languages: PH_LANG_AVAILABLE\n➡️ Your language: PH_LANGUAGE\n➡️ Used language: PH_USEDLANG\n➡️ Translated by: Devidian"
+    },
+    "data": {
+      "desc": "Here you can view stored player data for PH_PLUGIN_NAME.",
+      "empty": "No stored player data is available for this plugin yet.",
+      "title": "Saved Data for PH_PLUGIN_NAME"
+    },
+    "err": {
+      "cmd": {
+        "unknown": "Unknown command. Type <color=red>/PH_PLUGIN_CMD help</color> for help."
+      }
+    },
+    "msg": {
+      "plugin": {
+        "welcome": "ℹ️ <color=#F00000>PH_PLUGIN_NAME</color> | <color=#F0F000>vPH_PLUGIN_VERSION</color> | <color=#C0C0C0>/PH_PLUGIN_CMD</color> | loaded!"
+      }
+    },
+    "settings": {
+      "desc": "Here you can adjust the player-facing settings for PH_PLUGIN_NAME.",
+      "empty": "This plugin has no per-player settings.",
+      "title": "Plugin Settings for PH_PLUGIN_NAME"
+    },
+    "setting": {
+      "enablewelcomemessage": {
+        "desc": "If true, this plugin sends a welcome message when a player joins.",
+        "label": "Welcome message"
+      },
+      "renderingenabled": {
+        "label": "Rendering enabled",
+        "desc": "Generate map tiles when eligible."
+      },
+      "maxonlineplayers": {
+        "label": "Maximum online players",
+        "desc": "Rendering pauses above this inclusive limit. Zero permits rendering on an empty server."
+      },
+      "tilesperminute": {
+        "label": "Tiles per minute",
+        "desc": "Total tile budget across all layers and zoom levels (1–1200)."
+      },
+      "resumedelayseconds": {
+        "label": "Resume delay (seconds)",
+        "desc": "Wait this long after rendering becomes eligible again."
+      },
+      "workercpumillisperminute": {
+        "label": "Worker CPU budget (ms/min)",
+        "desc": "Worker CPU time per minute (0–60000). Zero disables this limit."
+      },
+      "statisticsenabled": {
+        "label": "Statistics enabled",
+        "desc": "Collect aggregate performance measurements."
+      },
+      "statisticsaggregationseconds": {
+        "label": "Aggregation interval (seconds)",
+        "desc": "Duration of a statistics bucket. Minimum 10 seconds."
+      },
+      "statisticsretentiondays": {
+        "label": "Statistics retention (days)",
+        "desc": "Keep historical measurements for 1–365 days."
+      },
+      "publishmap": {
+        "label": "Publish map via HTTP",
+        "desc": "Serve existing tiles through the game HTTP server."
+      },
+      "serverid": {
+        "label": "Map server ID",
+        "desc": "Use 1–64 letters, digits, hyphens or underscores. Reload the plugin to update map metadata."
+      }
+    },
+    "maprenderer": {
+      "info": {
+        "panel": {
+          "info": "<b>PH_PLUGIN_NAME</b>\nVersion PH_PLUGIN_VERSION\n/PH_PLUGIN_CMD\nGenerates terrain and satellite maps for Rising World.",
+          "status": "Welcome message  PH_WELCOME_MESSAGE"
+        }
+      }
+    },
+    "admin": {
+      "open": "Open",
+      "reason_cpu_budget": "Worker CPU budget exhausted",
+      "info": "Info / status",
+      "title": "Map renderer administration",
+      "status": "Status",
+      "settings": "Settings",
+      "performance": "Performance",
+      "refresh": "Refresh",
+      "available": "Available",
+      "unavailable": "Unavailable",
+      "state": "Rendering state",
+      "reason": "Reason",
+      "provider": "Map data provider",
+      "players": "Online players / limit",
+      "throughput": "Tiles/min / limit",
+      "cpu_budget": "Worker CPU budget (ms/min)",
+      "off": "Off",
+      "pending": "Known pending work",
+      "terrain": "Generated terrain tiles",
+      "satellite": "Generated satellite tiles",
+      "last_success": "Last successful render",
+      "storage": "Published storage (bytes)",
+      "http": "HTTP publication",
+      "endpoint": "Map endpoint",
+      "hour": "Last hour",
+      "day": "Last 24 hours",
+      "retention": "Full retention",
+      "previous": "Previous",
+      "next": "Next",
+      "charts": "Charts",
+      "summary": "Period summary",
+      "loading": "Loading measurements…",
+      "history_error": "Could not load measurements.",
+      "no_history": "No measurements for this period.",
+      "legend": "All charts use the same time range. Gray marks measured zero. Gaps indicate missing data.",
+      "state_running": "Running",
+      "state_idle": "Idle",
+      "state_paused": "Paused",
+      "state_disabled": "Disabled",
+      "state_unavailable": "Unavailable",
+      "reason_none": "—",
+      "reason_player_limit": "Player limit exceeded",
+      "reason_resume_delay": "Waiting to resume",
+      "reason_provider_unavailable": "Provider unavailable",
+      "reason_rendering_disabled": "Rendering disabled in settings",
+      "reason_error": "Renderer error",
+      "metric": {
+        "tiles_per_minute": "Rendering throughput (tiles/min)",
+        "terrain_tiles": "Terrain base tiles",
+        "satellite_tiles": "Satellite base tiles",
+        "pyramid_tiles": "Derived tiles",
+        "pending_work": "Known pending rendering work",
+        "render_avg_ms": "Mean rendering time (ms)",
+        "render_p95_ms": "Rendering P95 (ms)",
+        "render_max_ms": "Maximum rendering time (ms)",
+        "worker_cpu_ms": "Rendering worker CPU time (ms)",
+        "active_render_ms": "Active rendering time (ms)",
+        "render_errors": "Rendering errors",
+        "render_retries": "Rendering retries",
+        "online_players": "Online players",
+        "process_cpu_percent": "JVM process CPU (%)",
+        "system_cpu_percent": "System CPU (%)",
+        "heap_used_mib": "Used JVM heap (MiB)",
+        "heap_committed_mib": "Committed JVM heap (MiB)",
+        "gc_count": "JVM garbage collections",
+        "gc_ms": "JVM garbage collection time (ms)",
+        "game_tick_ms": "Game tick time (ms)",
+        "http_requests": "HTTP requests",
+        "http_requests_per_minute": "HTTP requests/min",
+        "http_mib": "HTTP transferred (MiB)",
+        "http_avg_ms": "Mean HTTP response time (ms)",
+        "http_p95_ms": "HTTP response time P95 (ms)",
+        "http_304": "HTTP 304 responses",
+        "http_errors": "Failed HTTP requests"
+      }
+    }
+  }
+}

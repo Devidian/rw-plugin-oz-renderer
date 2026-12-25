@@ -1,0 +1,13 @@
+{
+  "enableWelcomeMessage": false,
+  "renderingEnabled": false,
+  "maxOnlinePlayers": 5,
+  "tilesPerMinute": 500,
+  "resumeDelaySeconds": 60,
+  "workerCpuMillisPerMinute": 0,
+  "statisticsEnabled": true,
+  "statisticsAggregationSeconds": 60,
+  "statisticsRetentionDays": 7,
+  "publishMap": false,
+  "serverId": "oz-map"
+}

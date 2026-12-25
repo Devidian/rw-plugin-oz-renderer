@@ -1,0 +1,159 @@
+{
+  "tc": {
+    "cmd": {
+      "help": "Hilfe:\nVerfügbare Chat-Kommandos:\n<color=red>/PH_PLUGIN_CMD status</color> zeigt plugin infos an\n<color=red>/PH_PLUGIN_CMD open</color> öffnet das Pluginmenü\n<color=red>/PH_PLUGIN_CMD help</color> zeigt diese Hilfe an\n\n<color=yellow>Tipp:</color> Binde den Befehl <color=red>/PH_PLUGIN_CMD open</color> an eine Taste der Maus oder Tastatur.",
+      "status": "🔎 Plugin Status\n➡️ Plugin version: PH_VERSION\n➡️ Installierte Sprachen: PH_LANG_AVAILABLE\n➡️ Deine Sprache: PH_LANGUAGE\n➡️ Verwendete Sprache: PH_USEDLANG"
+    },
+    "data": {
+      "desc": "Hier kannst du gespeicherte Spielerdaten für PH_PLUGIN_NAME ansehen.",
+      "empty": "Für dieses Plugin sind noch keine gespeicherten Spielerdaten verfügbar.",
+      "title": "Gespeicherte Daten für PH_PLUGIN_NAME"
+    },
+    "err": {
+      "cmd": {
+        "unknown": "Unbekanntes Kommando tippe <color=red>/PH_PLUGIN_CMD help</color> für Hilfe."
+      }
+    },
+    "msg": {
+      "plugin": {
+        "welcome": "ℹ️ <color=#F00000>PH_PLUGIN_NAME</color> | <color=#F0F000>vPH_PLUGIN_VERSION</color> | <color=#C0C0C0>/PH_PLUGIN_CMD</color> | geladen!"
+      }
+    },
+    "settings": {
+      "desc": "Hier kannst du spielerbezogene Einstellungen für PH_PLUGIN_NAME anpassen.",
+      "empty": "Dieses Plugin hat keine spielerspezifischen Einstellungen.",
+      "title": "Plugin Einstellungen für PH_PLUGIN_NAME"
+    },
+    "setting": {
+      "enablewelcomemessage": {
+        "desc": "Wenn aktiv, sendet dieses Plugin eine Willkommensnachricht, wenn ein Spieler beitritt.",
+        "label": "Willkommensnachricht"
+      },
+      "renderingenabled": {
+        "label": "Rendering aktiviert",
+        "desc": "Kartenkacheln erzeugen, wenn die Bedingungen erfüllt sind."
+      },
+      "maxonlineplayers": {
+        "label": "Maximale Spielerzahl",
+        "desc": "Oberhalb dieses inklusiven Limits pausiert das Rendering. Null erlaubt Rendering bei leerem Server."
+      },
+      "tilesperminute": {
+        "label": "Kacheln pro Minute",
+        "desc": "Gesamtbudget für alle Ebenen und Zoomstufen (1–1200)."
+      },
+      "resumedelayseconds": {
+        "label": "Wartezeit (Sekunden)",
+        "desc": "So lange warten, bevor das Rendering wieder aufgenommen wird."
+      },
+      "workercpumillisperminute": {
+        "label": "Worker-CPU-Budget (ms/min)",
+        "desc": "CPU-Zeit des Render-Workers pro Minute (0–60000). Null deaktiviert dieses Limit."
+      },
+      "statisticsenabled": {
+        "label": "Statistik aktiviert",
+        "desc": "Aggregierte Leistungsdaten erfassen."
+      },
+      "statisticsaggregationseconds": {
+        "label": "Aggregationsintervall (Sekunden)",
+        "desc": "Dauer eines Statistikintervalls. Mindestens 10 Sekunden."
+      },
+      "statisticsretentiondays": {
+        "label": "Statistik-Aufbewahrung (Tage)",
+        "desc": "Historische Messwerte 1–365 Tage speichern."
+      },
+      "publishmap": {
+        "label": "Karte via HTTP veröffentlichen",
+        "desc": "Vorhandene Kacheln über den HTTP-Server des Spiels ausliefern."
+      },
+      "serverid": {
+        "label": "Karten-Server-ID",
+        "desc": "1–64 Buchstaben, Ziffern, Bindestriche oder Unterstriche verwenden. Plugin neu laden, um die Kartenmetadaten zu aktualisieren."
+      }
+    },
+    "maprenderer": {
+      "info": {
+        "panel": {
+          "info": "<b>PH_PLUGIN_NAME</b>\nVersion PH_PLUGIN_VERSION\n/PH_PLUGIN_CMD\nErzeugt Gelände- und Satellitenkarten für Rising World.",
+          "status": "Willkommensnachricht  PH_WELCOME_MESSAGE"
+        }
+      }
+    },
+    "admin": {
+      "open": "Öffnen",
+      "reason_cpu_budget": "Worker-CPU-Budget ausgeschöpft",
+      "info": "Info / Status",
+      "title": "Kartenrenderer verwalten",
+      "status": "Status",
+      "settings": "Einstellungen",
+      "performance": "Leistung",
+      "refresh": "Aktualisieren",
+      "available": "Verfügbar",
+      "unavailable": "Nicht verfügbar",
+      "state": "Renderzustand",
+      "reason": "Grund",
+      "provider": "Kartendatenanbieter",
+      "players": "Spieler online / Limit",
+      "throughput": "Kacheln/min / Limit",
+      "cpu_budget": "Worker-CPU-Budget (ms/min)",
+      "off": "Aus",
+      "pending": "Offene Arbeit (lokal bekannt)",
+      "terrain": "Erzeugte Geländekacheln",
+      "satellite": "Erzeugte Satellitenkacheln",
+      "last_success": "Zuletzt erfolgreich gerendert",
+      "storage": "Veröffentlichte Daten (Byte)",
+      "http": "HTTP-Veröffentlichung",
+      "endpoint": "Karten-Endpunkt",
+      "hour": "Letzte Stunde",
+      "day": "Letzte 24 Stunden",
+      "retention": "Gesamte Historie",
+      "previous": "Zurück",
+      "next": "Weiter",
+      "charts": "Diagramme",
+      "summary": "Zeitraumwert",
+      "loading": "Messwerte werden geladen…",
+      "history_error": "Messwerte konnten nicht geladen werden.",
+      "no_history": "Für diesen Zeitraum liegen keine Messwerte vor.",
+      "legend": "Alle Diagramme nutzen denselben Zeitraum. Grau markiert gemessene Nullwerte. Lücken zeigen fehlende Daten.",
+      "state_running": "Aktiv",
+      "state_idle": "Im Leerlauf",
+      "state_paused": "Pausiert",
+      "state_disabled": "Deaktiviert",
+      "state_unavailable": "Nicht verfügbar",
+      "reason_none": "—",
+      "reason_player_limit": "Spielerlimit überschritten",
+      "reason_resume_delay": "Wartezeit vor Wiederaufnahme",
+      "reason_provider_unavailable": "Anbieter nicht verfügbar",
+      "reason_rendering_disabled": "Rendering in den Einstellungen deaktiviert",
+      "reason_error": "Rendererfehler",
+      "metric": {
+        "tiles_per_minute": "Renderdurchsatz (Kacheln/min)",
+        "terrain_tiles": "Gelände-Basiskacheln",
+        "satellite_tiles": "Satelliten-Basiskacheln",
+        "pyramid_tiles": "Abgeleitete Kacheln",
+        "pending_work": "Lokal bekannte Renderarbeit",
+        "render_avg_ms": "Mittlere Renderzeit (ms)",
+        "render_p95_ms": "Renderzeit P95 (ms)",
+        "render_max_ms": "Maximale Renderzeit (ms)",
+        "worker_cpu_ms": "Render-Worker-CPU-Zeit (ms)",
+        "active_render_ms": "Aktive Renderzeit (ms)",
+        "render_errors": "Renderfehler",
+        "render_retries": "Render-Wiederholungen",
+        "online_players": "Spieler online",
+        "process_cpu_percent": "CPU-Auslastung des JVM-Prozesses (%)",
+        "system_cpu_percent": "CPU-Auslastung des Systems (%)",
+        "heap_used_mib": "Belegter JVM-Heap (MiB)",
+        "heap_committed_mib": "Zugesicherter JVM-Heap (MiB)",
+        "gc_count": "JVM-Garbage-Collections",
+        "gc_ms": "JVM-Garbage-Collection-Zeit (ms)",
+        "game_tick_ms": "Dauer eines Spielticks (ms)",
+        "http_requests": "HTTP-Anfragen",
+        "http_requests_per_minute": "HTTP-Anfragen/min",
+        "http_mib": "HTTP-Übertragung (MiB)",
+        "http_avg_ms": "Mittlere HTTP-Antwortzeit (ms)",
+        "http_p95_ms": "HTTP-Antwortzeit P95 (ms)",
+        "http_304": "HTTP-304-Antworten",
+        "http_errors": "Fehlgeschlagene HTTP-Anfragen"
+      }
+    }
+  }
+}
