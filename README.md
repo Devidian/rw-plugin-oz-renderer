@@ -1,6 +1,6 @@
 # OZ Map Renderer
 
-OZ Map Renderer generates terrain and satellite map tiles for Rising World with per-world rendering and telemetry limits. Install compatible OZ Tools and OZ Admin Utils before the renderer.
+OZ Map Renderer generates terrain and satellite map tiles for Rising World with per-world rendering and telemetry limits. Install OZ Tools 0.43.0 and OZ Admin Utils 0.19.0 before the renderer.
 
 ## Build
 
@@ -22,7 +22,7 @@ See [runtime checks](RUNTIME_TESTING.md) and [CodeMap](.codemap/README.md).
 
 ## Enable a local map
 
-1. Install a Tools build containing MapDataBridge, then matching Admin Utils and the renderer. Back up the world settings and source database. Keep an existing renderer in service until local coverage has been checked.
+1. Install OZ Tools 0.43.0, then OZ Admin Utils 0.19.0 and the renderer. Back up the world settings and source database. Keep an existing renderer in service until local coverage has been checked.
 2. In Admin Utils enable general.localMapDataConsumerEnabled and reload plugins. This disables external map acknowledgements for this world. Local acknowledgements are stored separately. Disable automatic source cleanup during evaluation or switching, since pruning an acknowledged source can leave another renderer without a full seed. Previously pruned terrain requires recapture. Allow satellite capture only where appropriate.
 3. Enable renderingEnabled when ready. Set maxOnlinePlayers to 0 for empty-server rendering only. Check the provider and last successful activity under /omr. The first eligible interval includes the resume delay. At most 16 base updates accumulate before all outstanding parents drain. The pending counter covers observed work and durable parents, not an exact scan of all upstream rows.
 4. Only for publicly shareable maps, enable web.allowRoutes in Tools and publishMap in the renderer. The native endpoint permits anonymous reads and CORS. Individual exploration masks apply inside OZ Map. Anyone with direct web access can read the entire published terrain and satellite imagery. Disabling rendering keeps the endpoint available. Disable publication to withdraw it.
