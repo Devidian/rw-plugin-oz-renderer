@@ -60,6 +60,7 @@ final class StandaloneCommands {
 
     void open(Player player) {
         send(player, "maprenderer.info.panel.info");
+        if (player.isAdmin()) send(player, "admin.needTools");
         send(player, "maprenderer.info.panel.status");
     }
 

@@ -26,6 +26,16 @@ public final class RendererService implements RendererAdminData, AutoCloseable {
     private final Path root;
     private final Budget budget = new Budget();
     private final Publication http;
+    private final Runnable unregisterTiles;
+    private final java.util.concurrent.atomic.AtomicBoolean testRequested = new java.util.concurrent.atomic.AtomicBoolean();
+    private volatile Map<String,String> diagnostics = Map.of();
+
+    public Map<String,String> diagnostics() { return diagnostics; }
+
+    public void testPublication() {
+        diagnostics = Map.of("test", "pending");
+        testRequested.set(true);
+    }
     private final Thread worker;
     private final AtomicReference<Query> request = new AtomicReference<>();
     private final ArrayDeque<Long> recent = new ArrayDeque<>();
@@ -59,7 +69,19 @@ public final class RendererService implements RendererAdminData, AutoCloseable {
         });
         snapshot = new Status(State.UNAVAILABLE, Reason.PROVIDER_UNAVAILABLE, false, 0,
             null, null, null, null, null, null, false, Publication.ROOT);
-        worker = Thread.ofPlatform().daemon().name("OZ Map Renderer").start(this::run);
+        try {
+            unregisterTiles = de.omegazirkel.risingworld.tools.bridge.MapTileBridge.register(http::read, plugin::isMainThread);
+        } catch (RuntimeException | LinkageError failure) {
+            http.close();
+            throw failure;
+        }
+        try {
+            worker = Thread.ofPlatform().daemon().name("OZ Map Renderer").start(this::run);
+        } catch (RuntimeException | Error failure) {
+            unregisterTiles.run();
+            http.close();
+            throw failure;
+        }
     }
 
     public void onHttpRequest(HttpRequestEvent event) {
@@ -98,6 +120,7 @@ public final class RendererService implements RendererAdminData, AutoCloseable {
                     try {
                         while (!closed) {
                             update(atlas, work);
+                            if (testRequested.getAndSet(false)) diagnostics = PublicationCheck.run(db, http);
                             if (closed) break;
                             // Avoid rounding 120 ms (500/min) up to three fixed 50 ms polls.
                             long wait = snapshot.state() == State.RUNNING || snapshot.reason() == Reason.CPU_BUDGET
@@ -196,6 +219,7 @@ public final class RendererService implements RendererAdminData, AutoCloseable {
 
     @Override public void close() {
         closed = true;
+        unregisterTiles.run();
         worker.interrupt();
         try { http.close(); }
         finally {

@@ -8,7 +8,7 @@
 
     <groupId>com.github.devidian</groupId>
     <artifactId>rw-plugin-oz-map-renderer</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
 
     <name>OZMapRenderer</name>
     <description>Resource-budgeted terrain and satellite map rendering</description>
@@ -40,7 +40,7 @@
         <dependency>
             <groupId>com.github.devidian</groupId>
             <artifactId>rw-plugin-oz-tools</artifactId>
-            <version>0.43.0</version>
+            <version>0.44.0</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
@@ -237,6 +237,7 @@
                                     <includes>
                                         <include>README.md</include>
                                         <include>HISTORY.md</include>
+                                        <include>SETUP.md</include>
                                     </includes>
                                 </resource>
                             </resources>

@@ -45,6 +45,11 @@ public final class OzIntegration implements AutoCloseable {
         return Class.forName(ROOT + name, false, tools.getClass().getClassLoader());
     }
 
+    public boolean supportsMapSetup() {
+        return toolsAvailable() && optional(() -> type("bridge.MapSetupBridge")) != null
+                && optional(() -> type("bridge.MapTileBridge")) != null;
+    }
+
     public boolean toolsAvailable() {
         Plugin current = closed ? null : optional(() -> owner.getPluginByName("OZ - Tools"));
         if (tools != current) {

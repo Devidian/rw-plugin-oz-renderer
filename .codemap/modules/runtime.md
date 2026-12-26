@@ -19,3 +19,7 @@
 [RendererService](../../src/de/omegazirkel/risingworld/maprenderer/RendererService.java) serializes [budget checks](../../src/de/omegazirkel/risingworld/maprenderer/worker/Budget.java), [source pulls](../../src/de/omegazirkel/risingworld/maprenderer/worker/Work.java), [PNG creation](../../src/de/omegazirkel/risingworld/maprenderer/render/TileRenderer.java), [durable ancestor updates](../../src/de/omegazirkel/risingworld/maprenderer/worker/Atlas.java) and [statistics](../../src/de/omegazirkel/risingworld/maprenderer/telemetry/Statistics.java). [Publication](../../src/de/omegazirkel/risingworld/maprenderer/http/Publication.java) serves only existing files on exact native routes. Local source versions are acknowledged after durable publication and parent scheduling.
 
 - `rw-plugin-oz-admin-utils/map-export` — provider for local consumption through the shared Tools bridge.
+
+[PublicationCheck](../../src/de/omegazirkel/risingworld/maprenderer/PublicationCheck.java) samples existing tiles on the worker. MapTileBridge remains readable while HTTP or rendering is disabled. [Setup](../../SETUP.md) documents confirmation and migration.
+
+[ManagerPublication](../../src/de/omegazirkel/risingworld/maprenderer/integration/ManagerPublication.java) advertises nativeMap only during explicit Manager and HTTP opt-in. The worker samples a terrain file and the connector carries its path.

@@ -48,7 +48,7 @@ public final class MapRendererPluginRuntime {
 
     public void enable() {
         uiRegistrations.add(() -> PluginShortcutVisibility.unregister(pluginName));
-        PluginShortcutVisibility.register(pluginName, player -> true);
+        PluginShortcutVisibility.register(pluginName, player -> MapRendererPlayerPluginSettings.shortcutVisible(pluginName, player));
         uiRegistrations.add(() -> InventoryOverlayButtons.unregisterButtons(pluginName));
         InventoryOverlayButtons.registerButton(pluginName, i18n.get("tc.admin.open"), "oz-map-renderer",
                 event -> gui.openMainMenu(event.getPlayer()));

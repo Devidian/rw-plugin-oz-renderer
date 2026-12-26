@@ -51,6 +51,12 @@ public class RendererServiceTest {
                 release.countDown();
                 assertTrue(acknowledged.await(4,TimeUnit.SECONDS));
                 while (service.status().reason() != Reason.PLAYER_LIMIT) Thread.sleep(25);
+                assertFalse(service.status().httpAvailable());
+                service.testPublication();
+                while ("pending".equals(service.diagnostics().get("test"))) Thread.sleep(25);
+                assertEquals("true", service.diagnostics().get("metadata"));
+                assertEquals("ok", service.diagnostics().get("terrain"));
+                assertEquals("empty", service.diagnostics().get("photo"));
                 assertEquals(1,calls.get());
                 assertEquals(Long.valueOf(8),service.status().pendingWork());
                 assertFalse(Files.exists(root.resolve("7/-1/0.png")));

@@ -51,6 +51,17 @@ public final class Publication implements AutoCloseable {
         return file;
     }
 
+    public byte[] read(String key) throws IOException {
+        if (closed) throw new IOException("Publication closed");
+        Path file = resolve(root, key);
+        int limit = "metadata.json".equals(key) ? 65536 : 524288;
+        try (var stream = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS)) {
+            byte[] body = stream.readNBytes(limit + 1);
+            if (body.length > limit || body.length == 0) throw new IOException("Invalid map resource size");
+            return body;
+        }
+    }
+
     public void onRequest(HttpRequestEvent event) {
         if ((ROOT + "metadata.json").equals(event.getPath())) serve(event, true);
         else if ((ROOT + "tile").equals(event.getPath())) serve(event, false);
@@ -72,13 +83,7 @@ public final class Publication implements AutoCloseable {
             }
             String key = metadata ? "metadata.json" : event.getQueryParameters().get("path");
             if (!metadata && "metadata.json".equals(key)) { status = 404; return; }
-            Path file = resolve(root, key);
-            byte[] body;
-            int limit = metadata ? 65536 : 524288;
-            try (var stream = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS)) {
-                body = stream.readNBytes(limit + 1);
-            }
-            if (body.length > limit || body.length == 0) return;
+            byte[] body = read(key);
             String tag = "\"" + HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(body)) + "\"";
             event.setResponseHeader("ETag", tag);
             event.setResponseHeader("Cache-Control", "public, no-cache");

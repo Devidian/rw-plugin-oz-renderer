@@ -1,10 +1,12 @@
 # OZ Map Renderer
 
-OZ Map Renderer generates terrain and satellite map tiles for Rising World with per-world rendering and telemetry limits. Install OZ Tools 0.43.0 and OZ Admin Utils 0.19.0 before the renderer.
+[Local map setup / Karteneinrichtung](SETUP.md)
+
+OZ Map Renderer generates terrain and satellite map tiles for Rising World with per-world rendering and telemetry limits. Install OZ Tools 0.44.0 and OZ Admin Utils 0.20.0 before the renderer.
 
 ## Build
 
-Use Java 25 and the bundled Rising World PluginAPI 0.9.4.5. Resolve an OZ Tools build with the `MapDataBridge` API, then run `mvn -B clean package`. The plugin folder is `dist/OZMapRenderer/` and the ZIP is `dist/OZMapRenderer-0.1.0.zip`.
+Use Java 25 and the bundled Rising World PluginAPI 0.9.4.5. Resolve an OZ Tools build with the `MapDataBridge` API, then run `mvn -B clean package`. The plugin folder is `dist/OZMapRenderer/` and the ZIP is `dist/OZMapRenderer-0.2.0.zip`.
 
 ## Administration
 
@@ -22,12 +24,12 @@ See [runtime checks](RUNTIME_TESTING.md) and [CodeMap](.codemap/README.md).
 
 ## Enable a local map
 
-1. Install OZ Tools 0.43.0, then OZ Admin Utils 0.19.0 and the renderer. Back up the world settings and source database. Keep an existing renderer in service until local coverage has been checked.
+1. Install OZ Tools 0.44.0, then OZ Admin Utils 0.20.0 and the renderer. Back up the world settings and source database. Keep an existing renderer in service until local coverage has been checked.
 2. In Admin Utils enable general.localMapDataConsumerEnabled and reload plugins. This disables external map acknowledgements for this world. Local acknowledgements are stored separately. Disable automatic source cleanup during evaluation or switching, since pruning an acknowledged source can leave another renderer without a full seed. Previously pruned terrain requires recapture. Allow satellite capture only where appropriate.
 3. Enable renderingEnabled when ready. Set maxOnlinePlayers to 0 for empty-server rendering only. Check the provider and last successful activity under /omr. The first eligible interval includes the resume delay. At most 16 base updates accumulate before all outstanding parents drain. The pending counter covers observed work and durable parents, not an exact scan of all upstream rows.
 4. Only for publicly shareable maps, enable web.allowRoutes in Tools and publishMap in the renderer. The native endpoint permits anonymous reads and CORS. Individual exploration masks apply inside OZ Map. Anyone with direct web access can read the entire published terrain and satellite imagery. Disabling rendering keeps the endpoint available. Disable publication to withdraw it.
-5. Configure the OZ Map setting `mapTileUrl` as the game query HTTP origin plus /plugins/oz---map-renderer/ (including the trailing slash). A request for tile?path=8/-1/0.png uses world Z. Prefix the path with satellite/ for imagery. Metadata follows schema 6. The native server registers exact handler names, so both clients must support this query form.
-6. For Manager, advertise that directory as nativeMapUrl and set the stored map URL accordingly. On the Manager backend set MAP_NATIVE_ENDPOINTS to a JSON object mapping the actual Manager server ID to the exact absolute directory URL, and MAP_NATIVE_PUBLIC_ORIGIN to the public HTTPS origin of that API. The browser receives HTTPS tile URLs. Do not send credentials or disable TLS verification.
+5. For the optional HTTP client, configure the OZ Map setting `mapTileUrl` as the game query HTTP origin plus /plugins/oz---map-renderer/ (including the trailing slash). A request for tile?path=8/-1/0.png uses world Z. Prefix the path with satellite/ for imagery. Metadata follows schema 6. The native server registers exact handler names, so both clients must support this query form.
+6. For automatic Manager registration follow [Setup](SETUP.md#manager-only--nur-manager). For the legacy manual integration, advertise that directory as nativeMapUrl and set the stored map URL accordingly. On the Manager backend set MAP_NATIVE_ENDPOINTS to a JSON object mapping the actual Manager server ID to the exact absolute directory URL, and MAP_NATIVE_PUBLIC_ORIGIN to the public HTTPS origin of that API. The browser receives HTTPS tile URLs. Do not send credentials or disable TLS verification.
 
 ## Resource limits and recovery
 

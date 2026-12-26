@@ -8,6 +8,7 @@
   "statisticsEnabled": true,
   "statisticsAggregationSeconds": 60,
   "statisticsRetentionDays": 7,
+  "displayAddress": "",
   "publishMap": false,
   "serverId": "oz-map"
 }

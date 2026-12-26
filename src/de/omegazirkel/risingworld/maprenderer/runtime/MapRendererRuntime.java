@@ -28,6 +28,8 @@ public final class MapRendererRuntime {
     private final Set<Integer> connected = new HashSet<>();
     private final Timer watcher = new Timer(2, 2, -1, this::maintain);
     private MapRendererPluginRuntime ui;
+    private Runnable refreshSetup = () -> {};
+    private Runnable removeSetup = () -> {};
     private volatile RendererService renderer;
     private StandaloneCommands standalone;
     private volatile boolean running;
@@ -43,9 +45,13 @@ public final class MapRendererRuntime {
     public void enable() {
         running = true;
         file = settings.worldFile();
-        if (oz.toolsAvailable()) {
+        if (oz.supportsMapSetup()) {
             settings.initSettings();
             renderer = new RendererService(plugin, settings);
+            var manager = new de.omegazirkel.risingworld.maprenderer.integration.ManagerPublication(settings, renderer);
+            removeSetup = manager::close;
+            refreshSetup = manager::maintain;
+            refreshSetup.run();
             syncPlayers();
             ui = new MapRendererPluginRuntime(plugin, settings, renderer, this::reloadSettings);
             ui.enable();
@@ -76,6 +82,7 @@ public final class MapRendererRuntime {
         FileTime current = modificationTime();
         if (current != null && !current.equals(modified)) reloadSettings();
         if (renderer != null) syncPlayers();
+        refreshSetup.run();
         if (ui != null) ui.retireUnauthorized();
     }
 
@@ -116,7 +123,7 @@ public final class MapRendererRuntime {
         running = false;
         if (watcher.isActive()) watcher.kill();
         try {
-            if (ui != null) ui.disable();
+            try { removeSetup.run(); } finally { if (ui != null) ui.disable(); }
         } finally {
             try {
                 oz.close();

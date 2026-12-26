@@ -6,6 +6,10 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import java.util.Map;
+import de.omegazirkel.risingworld.tools.bridge.MapDataBridge;
+import de.omegazirkel.risingworld.tools.bridge.MapSetupBridge;
+import de.omegazirkel.risingworld.tools.bridge.MapSetupBridge.Action;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
@@ -42,7 +46,7 @@ final class RendererAdminOverlay extends BasePluginOverlayWithTabs {
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm 'UTC'")
             .withZone(ZoneOffset.UTC);
 
-    private enum Section { STATUS, SETTINGS, PERFORMANCE }
+    private enum Section { STATUS, SETUP, SETTINGS, PERFORMANCE }
     private enum Range { HOUR, DAY, RETENTION }
 
     private record Query(Range range, Instant from, Instant to) {
@@ -93,7 +97,8 @@ final class RendererAdminOverlay extends BasePluginOverlayWithTabs {
     @Override
     protected String descriptionText() { return ""; }
     @Override
-    protected String legendText() { return section == Section.PERFORMANCE ? tr("legend") : ""; }
+    protected String legendText() { return section == Section.PERFORMANCE ? tr("legend")
+            : section == Section.SETUP && !managerPage && pending == null ? tr("legendSetup") : ""; }
 
     @Override
     protected void setupTabs() {
@@ -102,6 +107,7 @@ final class RendererAdminOverlay extends BasePluginOverlayWithTabs {
             addTab(tr(key(target)), 155, target == section, true, () -> {
                 if (!authorized()) return;
                 if (section == Section.SETTINGS && target == Section.PERFORMANCE) displayed = null;
+                pending = null;
                 section = target;
                 rebuild();
             });
@@ -115,6 +121,7 @@ final class RendererAdminOverlay extends BasePluginOverlayWithTabs {
         super.rebuild();
         switch (section) {
             case STATUS -> showStatus();
+            case SETUP -> showSetup();
             case SETTINGS -> {
                 var panel = new AdminPluginSettingsPanel(uiPlayer, adminSettings, this::rebuild);
                 panel.updateUI();
@@ -145,13 +152,172 @@ final class RendererAdminOverlay extends BasePluginOverlayWithTabs {
         y = field("last_success", status.lastSuccess() == null ? tr("unavailable") : TIME.format(status.lastSuccess()), y);
         y = field("storage", number(status.publishedBytes()), y);
         y = field("http", availability(status.httpAvailable()), y);
-        field("endpoint", status.mapEndpoint() == null || status.mapEndpoint().isBlank()
-                ? tr("unavailable") : status.mapEndpoint(), y);
+        String endpoint = de.omegazirkel.risingworld.maprenderer.integration.ManagerPublication.publicAddress(settings, status.mapEndpoint());
+        field("endpoint", endpoint.isEmpty() ? tr("unavailable") : endpoint, y);
+        if (!endpoint.isEmpty()) line(body, endpoint + "metadata.json", y + 26);
     }
 
     private int field(String name, String value, int y) {
         line(body, tr(name) + "  " + value, y);
         return y + 26;
+    }
+
+    private boolean managerPage;
+    private String pendingOffer = "";
+    private Action pending;
+    private String owner;
+    private String feedback = "";
+
+    private static boolean yes(Map<String,String> state, String key) {
+        return Boolean.parseBoolean(state.get(key));
+    }
+
+    private String flag(boolean value) {
+        return tr(value ? "yes" : "off");
+    }
+
+    private void offer(String plugin, Action action, int x, int y, int width) {
+        button(body, tr("do_" + key(action)), x, y, width, () -> {
+            pending = action;
+            if (action == Action.REPLACE) pendingOffer = MapSetupBridge.state("tools").getOrDefault("offer", "");
+            owner = plugin;
+            feedback = "";
+            rebuild();
+        });
+    }
+
+    private void apply(String plugin, Action action) {
+        pending = null;
+        try {
+            boolean current = action != Action.REPLACE || (!pendingOffer.isEmpty()
+                    && pendingOffer.equals(MapSetupBridge.state("tools").get("offer")));
+            feedback = current && MapSetupBridge.apply(plugin, uiPlayer, action) ? "saved" : "failed";
+        } catch (RuntimeException | LinkageError failure) {
+            feedback = "failed";
+            System.err.println("Map setup " + action + " failed: " + failure);
+        }
+        rebuild();
+    }
+
+    private void showSetup() {
+        var tools = MapSetupBridge.state("tools");
+        var admin = MapSetupBridge.state("admin");
+        var map = MapSetupBridge.state("map");
+        var renderer = MapSetupBridge.state("renderer");
+        if (pending != null) {
+            Action choice = pending;
+            String target = owner;
+            line(body, tr("do_" + key(choice)), 20);
+            line(body, tr("warn_" + key(choice)), 55);
+            if (yes(admin, "cleanup")) line(body, tr("cleanup"), 90);
+            button(body, tr("confirm"), 12, 132, 170, () -> {
+                if (choice == pending) apply(target, choice);
+            });
+            button(body, tr("cancel"), 192, 132, 170, () -> { pending = null; rebuild(); });
+            return;
+        }
+        if (managerPage) {
+            showManager(tools, renderer);
+            return;
+        }
+        line(body, "OZ Tools " + tools.getOrDefault("version", tr("install")) + "    OZ Admin Utils "
+                + admin.getOrDefault("version", tr("install")) + "    OZ Map "
+                + map.getOrDefault("version", tr("install")), 8);
+        boolean local = yes(map, "local");
+        status(tr("usage"), map.isEmpty() ? "–" : tr("mode_" + map.get("mode")), 41,
+                local ? GOOD : "local".equals(map.get("mode")) ? BAD : NEUTRAL);
+        if (!map.isEmpty()) offer("map", local ? Action.DISABLED : Action.LOCAL, 440, 32, 215);
+        if (!admin.isEmpty()) {
+            pair("capture", yes(admin,"capture"), yes(admin,"captureActive"), 79, local);
+            if (!yes(admin,"capture")) offer("admin", Action.CAPTURE, 440, 70, 215);
+            pair("provider", yes(admin,"provider"), MapDataBridge.isAvailable(), 117, local);
+            if (!yes(admin,"provider")) offer("admin", Action.PROVIDER, 440, 108, 215);
+            else if (!MapDataBridge.isAvailable()) lineAt(body, tr("reload"), 440, 117);
+            state("photos", yes(admin,"satellite"), 155, false);
+            if (!yes(admin,"satellite")) offer("admin", Action.SATELLITE, 440, 146, 215);
+            boolean raw = yes(admin,"raw");
+            boolean active = yes(admin,"rawActive");
+            status(tr("raw"), flag(raw) + " / " + flag(active), 193, raw || active ? WARN : GOOD);
+            if (raw) offer("admin", Action.PRIVATE, 440, 184, 215);
+        }
+        state("render", settings.renderingEnabled(), 231, false);
+        if (!settings.renderingEnabled()) offer("renderer", Action.RENDER, 440, 222, 215);
+        pair("http", settings.publishMap, settings.publishMap && yes(tools,"routes")
+                && yes(tools,"serverRoutes"), 269, yes(renderer,"manager"));
+        managerStatus(tools, yes(renderer,"manager"), 299);
+        button(body, tr("managerSetup"), 440, 265, 215, () -> {
+            managerPage = true;
+            feedback = "";
+            rebuild();
+        });
+        if ("done".equals(renderer.get("test"))) {
+            state("metadata", yes(renderer,"metadata"), 325, true);
+            tileStatus("terrain", renderer.get("terrain"), 352);
+            tileStatus("photos", renderer.get("photo"), 379);
+        } else if (renderer.containsKey("test")) line(body, tr("loading"), 325);
+        if (!admin.isEmpty()) lineAt(body, tr("admins") + " " + flag(yes(admin,"admins"))
+                + "    Radius " + admin.get("radius"), 440, 329);
+        button(body, tr("test"), 440, 353, 215, () -> apply("renderer", Action.TEST));
+        button(body, tr("refresh"), 440, 392, 215, this::rebuild);
+        if (!feedback.isEmpty()) lineAt(body, tr(feedback), 12, 403);
+    }
+
+    private static final int GOOD = 0x83E69BFF;
+    private static final int BAD = 0xFF8585FF;
+    private static final int WARN = 0xFFD379FF;
+    private static final int NEUTRAL = 0xDBDFE5FF;
+
+    private void status(String name, String value, int y, int color) {
+        line(body, name, y);
+        lineAt(body, value, 239, y).setFontColor(color);
+    }
+
+    private void state(String name, boolean enabled, int y, boolean required) {
+        status(tr(name), flag(enabled), y, enabled ? GOOD : required ? BAD : NEUTRAL);
+    }
+
+    private void pair(String name, boolean saved, boolean active, int y, boolean required) {
+        int color = saved != active ? WARN : active ? GOOD : required ? BAD : NEUTRAL;
+        status(tr(name), flag(saved) + " / " + flag(active), y, color);
+    }
+
+    private void managerStatus(Map<String,String> tools, boolean enabled, int y) {
+        String value = tools.getOrDefault("status", "offline");
+        int color = switch (value) {
+            case "available" -> GOOD;
+            case "pending", "external" -> WARN;
+            default -> enabled ? BAD : NEUTRAL;
+        };
+        status("Manager", tr("mgr_" + value), y, color);
+    }
+
+    private void tileStatus(String name, String result, int y) {
+        status(tr(name), tr(result), y, "ok".equals(result) ? GOOD : "empty".equals(result) ? WARN : BAD);
+    }
+
+    private void showManager(Map<String,String> tools, Map<String,String> renderer) {
+        line(body, tr("managerSetup"), 8);
+        boolean routes = yes(tools, "routes");
+        boolean connector = yes(tools, "connector");
+        boolean manager = yes(renderer, "manager");
+        state("routes", routes, 51, manager || settings.publishMap);
+        if (!routes) offer("tools", Action.ROUTES, 419, 41, 237);
+        status("OZ Tools WebSockets", flag(connector), 95, connector ? GOOD : manager ? BAD : NEUTRAL);
+        if (!connector) offer("tools", Action.CONNECTOR, 419, 85, 237);
+        pair("http", settings.publishMap, settings.publishMap && routes && yes(tools, "serverRoutes"), 139, manager);
+        offer("renderer", settings.publishMap ? Action.HIDE : Action.HTTP, 419, 129, 237);
+        state("registration", manager, 183, false);
+        offer("renderer", manager ? Action.REVOKE : Action.MANAGER, 419, 173, 237);
+        String status = tools.getOrDefault("status", "offline");
+        managerStatus(tools, manager, 227);
+        if ("external".equals(status)) offer("renderer", Action.REPLACE, 419, 217, 237);
+        line(body, tr(yes(tools, "serverRoutes") ? "managerHelp" : "serverRoutes"), 270);
+        if ("empty".equals(renderer.get("terrain"))) line(body, tr("empty"), 300);
+        else if (renderer.containsKey("managerUrl")) line(body, renderer.get("managerUrl"), 300);
+        button(body, tr("previous"), 12, 340, 140, () -> { managerPage = false; feedback = ""; rebuild(); });
+        button(body, tr("test"), 162, 340, 205, () -> apply("renderer", Action.TEST));
+        button(body, tr("refresh"), 377, 340, 170, this::rebuild);
+        if (!feedback.isEmpty()) line(body, tr(feedback), 385);
     }
 
     private void showPerformance() {
@@ -274,7 +440,7 @@ final class RendererAdminOverlay extends BasePluginOverlayWithTabs {
         lineAt(parent, text, 12, y);
     }
 
-    private void lineAt(UIElement parent, String text, float x, float y) {
+    private UILabel lineAt(UIElement parent, String text, float x, float y) {
         var label = new UILabel(text);
         label.setRichTextEnabled(false);
         label.setPivot(Pivot.UpperLeft);
@@ -282,6 +448,7 @@ final class RendererAdminOverlay extends BasePluginOverlayWithTabs {
         label.setFontSize(15);
         label.setTextAlign(TextAnchor.UpperLeft);
         parent.addChild(label);
+        return label;
     }
 
     private boolean authorized() {

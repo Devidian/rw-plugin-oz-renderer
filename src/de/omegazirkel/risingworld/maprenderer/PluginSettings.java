@@ -39,6 +39,52 @@ public final class PluginSettings {
         this.plugin = plugin;
     }
 
+    public String displayAddress() {
+        String address = effective.get(Setting.ADDRESS.key);
+        return address.isEmpty() || address.endsWith("/") ? address : address + "/";
+    }
+
+    private static boolean validAddress(String address) {
+        if (address == null || address.length() > 512) return false;
+        if (address.isEmpty()) return true;
+        try {
+            var uri = java.net.URI.create(address);
+            return uri.getHost() != null && ("https".equalsIgnoreCase(uri.getScheme())
+                    || "http".equalsIgnoreCase(uri.getScheme())) && uri.getUserInfo() == null
+                    && uri.getQuery() == null && uri.getFragment() == null && uri.getPort() != 0
+                    && uri.getPort() <= 65535 && uri.normalize().equals(uri);
+        } catch (IllegalArgumentException invalid) { return false; }
+    }
+
+    private volatile boolean managerEnabled;
+    private volatile String approvedSource = "";
+
+    public String approvedSource() { return approvedSource; }
+
+    public boolean approveSource(String offer) {
+        if (!offer.matches("[0-9a-f]{64}") || !managerEnabled
+                || !SettingsFileEditor.writeValue(settingsFile, "approvedSource", offer)) return false;
+        initSettings();
+        return approvedSource.equals(offer);
+    }
+
+    public boolean managerEnabled() { return managerEnabled; }
+
+    public boolean savePublication(boolean manager, boolean enabled) {
+        String key = manager ? "managerEnabled" : Setting.PUBLISH.key;
+        if (manager && !enabled && !approvedSource.isEmpty()
+                && !SettingsFileEditor.writeValue(settingsFile, "approvedSource", "")) return false;
+        if (!SettingsFileEditor.writeValue(settingsFile, key, Boolean.toString(enabled))) return false;
+        initSettings();
+        return (manager ? managerEnabled : publishMap) == enabled;
+    }
+
+    public boolean enableRendering() {
+        if (!SettingsFileEditor.writeValue(settingsFile, Setting.RENDERING.key, "true")) return false;
+        initSettings();
+        return renderingEnabled();
+    }
+
     public boolean renderingEnabled() { return Boolean.parseBoolean(effective.get(Setting.RENDERING.key)); }
     public int maxOnlinePlayers() { return integer(Setting.PLAYERS); }
     public int tilesPerMinute() { return integer(Setting.TILES); }
@@ -111,6 +157,9 @@ public final class PluginSettings {
             }
             next.put(setting.key, value);
         }
+        managerEnabled = "true".equals(values.get("managerEnabled"));
+        String permission = values.getOrDefault("approvedSource", "");
+        approvedSource = managerEnabled && permission.matches("[0-9a-f]{64}") ? permission : "";
         publishMap = Boolean.parseBoolean(next.get(Setting.PUBLISH.key));
         serverId = next.get(Setting.SERVER.key);
         enableWelcomeMessage = Boolean.parseBoolean(next.get(Setting.WELCOME.key));
@@ -150,6 +199,7 @@ public final class PluginSettings {
         STATISTICS("statisticsEnabled", "true", PluginSettings::isBoolean),
         AGGREGATION("statisticsAggregationSeconds", "60", integerRange(10, Integer.MAX_VALUE)),
         RETENTION("statisticsRetentionDays", "7", integerRange(1, 365)),
+        ADDRESS("displayAddress", "", PluginSettings::validAddress),
         PUBLISH("publishMap", "false", PluginSettings::isBoolean),
         SERVER("serverId", "oz-map", value -> value != null && value.matches("[a-zA-Z0-9_-]{1,64}")),
         WELCOME("enableWelcomeMessage", "false", PluginSettings::isBoolean);
@@ -165,7 +215,7 @@ public final class PluginSettings {
         }
 
         AdminSettingsType type() {
-            if (this == SERVER) return AdminSettingsType.STRING;
+            if (this == SERVER || this == ADDRESS) return AdminSettingsType.STRING;
             return isBoolean(initial) ? AdminSettingsType.BOOLEAN : AdminSettingsType.INTEGER;
         }
     }

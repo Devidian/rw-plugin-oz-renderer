@@ -50,6 +50,30 @@ public class PluginSettingsTest {
         assertEquals("some_world", settings.serverId);
     }
 
+    @Test public void managerApprovalRequiresExplicitOptInAndIsSeparateFromHttp() {
+        String binding = "a".repeat(64);
+        settings.apply(Map.of("publishMap", "true", "approvedSource", binding));
+        assertFalse(settings.managerEnabled());
+        assertEquals("", settings.approvedSource());
+        settings.apply(Map.of("managerEnabled", "true", "approvedSource", binding));
+        assertTrue(settings.managerEnabled());
+        assertFalse(settings.publishMap);
+        assertEquals(binding, settings.approvedSource());
+        assertFalse(settings.approveSource("https://untrusted.example/"));
+        settings.apply(Map.of());
+        assertFalse(settings.managerEnabled());
+        assertEquals("", settings.approvedSource());
+    }
+
+    @Test public void manualAddressCannotEnablePublicationOrIncludeSecrets() {
+        assertTrue(settings.apply(Map.of("displayAddress", "https://maps.example/world")));
+        assertEquals("https://maps.example/world/", settings.displayAddress());
+        for (String invalid : java.util.List.of("file:///tmp", "http://host/?secret=1", "https://user@host/")) {
+            assertFalse(settings.apply(Map.of("displayAddress", invalid)));
+        }
+        assertFalse(settings.publishMap);
+    }
+
     @Test
     public void explicitWorldLimitsSurviveNewDefaults() {
         settings.apply(Map.of("renderingEnabled", "true", "maxOnlinePlayers", "1", "tilesPerMinute", "600"));

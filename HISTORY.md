@@ -1,5 +1,10 @@
 # History
 
+## 0.2.0 (2026-12-26)
+
+- Add a personal opt-in shortcut, guided local setup and worker-side checks for existing tiles.
+- Enable opt-in public Manager registration and verify an existing terrain tile.
+
 ## 0.1.0 (2026-12-25)
 
 - Generate terrain, satellite and overview PNGs from versioned Admin Utils data through OZ Tools. Track pending work in SQLite and optionally serve the maps over native HTTP.
