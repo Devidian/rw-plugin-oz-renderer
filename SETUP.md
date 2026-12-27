@@ -42,7 +42,9 @@ Tools zuerst installieren und die Plugins gemeinsam aktualisieren. Der manuell f
 4. Testen und aktualisieren. **Bestätigt** setzt voraus, dass der authentifizierte Manager Metadaten und eine Geländekachel abgerufen hat. Bei **Endpunkt abgelehnt** Katalogstatus, Server-IP, Query-Port und HTTPS-Konfiguration prüfen. **Nicht unterstützt** erfordert ein neueres Backend.
 5. Die Anmeldung widerrufen, um zur bisherigen Quelle zurückzukehren. HTTP separat abschalten, um direkte Abrufe zu stoppen. Wird nur HTTP ausgeschaltet, pausiert die automatische Anmeldung bis zur erneuten Freigabe.
 
-The optional `displayAddress` overrides only the displayed directory for proxies or port forwarding. It cannot authorize a Manager endpoint. Bei abweichenden Ports oder Proxys ändert `displayAddress` nur die Anzeige und erteilt keine Manager-Freigabe.
+By default, the admin panel shows `/plugins/oz---map-renderer/` without querying the public IP. Set `displayAddress` to the full map directory URL to display it instead. This setting only affects the display and cannot authorize a Manager endpoint.
+
+Standardmäßig zeigt die Admin-Oberfläche `/plugins/oz---map-renderer/` an, ohne die öffentliche IP abzufragen. Mit `displayAddress` kannst du die vollständige URL des Kartenverzeichnisses anzeigen lassen. Diese Einstellung betrifft nur die Anzeige und erteilt keine Manager-Freigabe.
 
 ## Both / Beide
 

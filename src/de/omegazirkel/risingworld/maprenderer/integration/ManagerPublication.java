@@ -21,8 +21,6 @@ public final class ManagerPublication implements AutoCloseable {
     private boolean waiting;
     private volatile boolean closed;
     private long retryAt;
-    private long nextAddressCheck;
-    private volatile String address = "";
 
     public ManagerPublication(PluginSettings settings, RendererService renderer) {
         this.settings = settings;
@@ -31,18 +29,14 @@ public final class ManagerPublication implements AutoCloseable {
     }
 
     public static String publicAddress(PluginSettings settings, String path) {
-        if (!settings.displayAddress().isEmpty()) return settings.displayAddress();
-        String ip = net.risingworld.api.Server.getPublicIP();
-        int port = net.risingworld.api.Server.getPort() - 1;
-        if (ip == null || ip.isBlank() || ip.equals("0.0.0.0") || ip.equals("::") || port < 1
-                || !ip.matches("[0-9a-fA-F:.]+")) return "";
-        return "http://" + (ip.contains(":") ? "[" + ip + "]" : ip) + ":" + port + path;
+        String configured = settings.displayAddress();
+        return configured.isEmpty() ? path : configured;
     }
 
     private Map<String,String> state() {
         var result = new HashMap<>(renderer.diagnostics());
         result.put("manager", Boolean.toString(settings.managerEnabled()));
-        if (!address.isEmpty() && enabled()) result.put("managerUrl", address);
+        if (enabled()) result.put("managerUrl", publicAddress(settings, Publication.ROOT));
         return result;
     }
 
@@ -83,13 +77,6 @@ public final class ManagerPublication implements AutoCloseable {
             withdraw();
             return;
         }
-        // Some dedicated servers log a native exception for every public IP lookup.
-        // Keep address discovery independent of publication and connector retries.
-        long now = System.nanoTime();
-        if (feature == null || now - nextAddressCheck >= 0) {
-            address = publicAddress(settings, Publication.ROOT);
-            nextAddressCheck = now + TimeUnit.MINUTES.toNanos(address.isEmpty() ? 1 : 15);
-        }
         if (feature == null) {
             feature = OZTools.registerGameConnectorFeature(FEATURE, this::check);
             check();
@@ -103,7 +90,6 @@ public final class ManagerPublication implements AutoCloseable {
     }
 
     private void withdraw() {
-        address = "";
         waiting = false;
         if (feature == null) return;
         try { feature.close(); }

@@ -2,6 +2,8 @@ package de.omegazirkel.risingworld.maprenderer;
 
 import static org.junit.Assert.*;
 
+import de.omegazirkel.risingworld.maprenderer.http.Publication;
+import de.omegazirkel.risingworld.maprenderer.integration.ManagerPublication;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
@@ -63,6 +65,18 @@ public class PluginSettingsTest {
         settings.apply(Map.of());
         assertFalse(settings.managerEnabled());
         assertEquals("", settings.approvedSource());
+    }
+
+    @Test public void displayedEndpointFollowsSettingsWithoutServerLookup() {
+        settings.apply(Map.of());
+        assertEquals(Publication.ROOT, ManagerPublication.publicAddress(settings, Publication.ROOT));
+        String url = "https://maps.example/world";
+        for (String configured : java.util.List.of(url, url + "/")) {
+            assertTrue(settings.apply(Map.of("displayAddress", configured)));
+            assertEquals(url + "/", ManagerPublication.publicAddress(settings, Publication.ROOT));
+        }
+        settings.apply(Map.of("displayAddress", ""));
+        assertEquals(Publication.ROOT, ManagerPublication.publicAddress(settings, Publication.ROOT));
     }
 
     @Test public void manualAddressCannotEnablePublicationOrIncludeSecrets() {
