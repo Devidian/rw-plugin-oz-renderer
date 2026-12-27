@@ -1,5 +1,9 @@
 # History
 
+## 0.2.1 (2026-12-27)
+
+- Show the map path or configured URL without querying the public IP, preventing IP lookup exceptions in the admin panel and Manager setup.
+
 ## 0.2.0 (2026-12-26)
 
 - Add a personal opt-in shortcut, guided local setup and worker-side checks for existing tiles.

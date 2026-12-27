@@ -1,6 +1,6 @@
 name: "OZ - Map Renderer"
 main: de.omegazirkel.risingworld.maprenderer.MapRenderer
-version: 0.2.0
+version: 0.2.1
 author: "Maik 'Devidian' Laschober"
 team: "Omega Zirkel"
 description: "Resource-budgeted terrain and satellite map rendering"

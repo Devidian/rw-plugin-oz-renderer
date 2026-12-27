@@ -1,2 +1,0 @@
-- The map status and Manager setup now show the map path or configured URL without querying the public IP, avoiding IP lookup errors on affected servers.
-- Kartenstatus und Manager-Einrichtung zeigen den Kartenpfad oder die konfigurierte URL an. Die bisherige IP-Abfrage entfällt und kann dadurch keine Fehler mehr auslösen.

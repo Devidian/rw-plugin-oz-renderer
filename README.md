@@ -6,7 +6,7 @@ OZ Map Renderer generates terrain and satellite map tiles for Rising World with 
 
 ## Build
 
-Use Java 25 and the bundled Rising World PluginAPI 0.9.4.5. Resolve an OZ Tools build with the `MapDataBridge` API, then run `mvn -B clean package`. The plugin folder is `dist/OZMapRenderer/` and the ZIP is `dist/OZMapRenderer-0.2.0.zip`.
+Use Java 25 and the bundled Rising World PluginAPI 0.9.4.5. Resolve an OZ Tools build with the `MapDataBridge` API, then run `mvn -B clean package`. The plugin folder is `dist/OZMapRenderer/` and the ZIP is `dist/OZMapRenderer-0.2.1.zip`.
 
 ## Administration
 
